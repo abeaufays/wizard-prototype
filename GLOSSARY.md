@@ -53,6 +53,9 @@ A **Relative selector** that identifies a tile by a single **Direction** and an 
 **Teleport**:
 A spell that moves the **Caster** directly to a **Destination** in one **Turn**.
 
+**Redirect**:
+An **Action** that changes an active projectile's **Direction** for its remaining travel. The original **Caster** and lifetime stay the same.
+
 **Selector**:
 A way to make one **Selection**, such as a **Motion** or a search for the nearest enemy.
 

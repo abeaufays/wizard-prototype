@@ -13,6 +13,32 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
+    def test_redirect_ranks_only_projectiles_and_waits_for_direction(self):
+        self.play("blfnibjarkf")
+        ball = self.game.active_spells[0]
+        self.play("d2n")
+        self.assertEqual(ball.position, (5, 9))
+        self.play("k")
+        self.assertEqual(ball.position, (4, 9))
+        self.assertEqual(ball.age, 5)
+        self.assertIs(self.game.active_spells[0], ball)
+        self.assertIs(ball.caster, self.game.player)
+
+    def test_redirect_oldest_and_closest(self):
+        self.play("blfbjadok")
+        self.assertEqual(self.play("dch"), [[(3, 7)], [(7, 4)]])
+
+    def test_redirect_cancellation_and_invalid_rank(self):
+        self.assertEqual(self.play("blfd dn "), [[(5, 6)]])
+        self.assertEqual(self.game.player.life, 10)
+        self.assertEqual(self.play("d2n"), [[(5, 7)]])
+        self.assertEqual(self.game.player.life, 9)
+
+    def test_no_redirect_after_final_step(self):
+        self.play("blf" + "k" * 9 + "d")
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.play("j"), [])
+
     def test_teleport_spends_one_turn_only_on_direction(self):
         self.assertEqual(self.play("blft12"), [[(5, 6)]])
         self.assertEqual(self.game.player.position, (5, 5))

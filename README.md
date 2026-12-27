@@ -42,5 +42,13 @@ Press `Space` to cancel without spending a turn. An invalid choice mid-cast cost
 - `k`: Up
 - `l`: Right
 
-## Current State
-There is nothing expect casting spells (the fun is in making it more than playing)
+### Redirect
+
+Press `d`, optionally enter a positive rank, choose `n` (newest), `o` (oldest)
+or `c` (closest), then enter a direction. For example, `d2nk` turns the
+second newest projectile upwards. Closest counts horizontal and vertical
+steps, with newer projectiles winning ties.
+
+Only projectiles with movement remaining qualify. With none, `d` does nothing.
+Choosing is free. The final direction spends one turn and moves the projectile
+without resetting its lifetime. Space cancels. Invalid choices cost one life and one turn.
