@@ -10,7 +10,7 @@ class RenderingTests(unittest.TestCase):
         screen = Mock()
         screen.getmaxyx.return_value = (6, 14)
         game = GameState()
-        for key in "fbl":
+        for key in "blf":
             game.update(key)
         renderer = Renderer(screen)
         renderer.update(game)

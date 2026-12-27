@@ -26,27 +26,27 @@ class Wizard:
             if direction.is_direction(cmd):
                 self.position = utils.add(self.position, direction.to_direction(cmd).value)
                 return True
-            if element := ELEMENTS.get(cmd):
-                self.preparation = SpellPreparation(element)
+            if form := FORMS.get(cmd):
+                self.preparation = SpellPreparation(form)
             return False
 
         if cmd == " ":
             self.preparation = None
-            return preparation.form is None
-
-        aim = None
-        if preparation.form is None and cmd in FORMS:
-            preparation.form = FORMS[cmd]
-        elif preparation.form is not None and direction.is_direction(cmd):
-            aim = direction.to_direction(cmd)
-        else:
-            self.life -= 1
-            self.preparation = None
-            return True
-
-        spell = preparation.cast(self, aim)
-        if spell is None:
             return False
-        game.active_spells.append(spell)
+
+        if (
+            preparation.form is not Form.NOVA
+            and preparation.direction is None
+            and direction.is_direction(cmd)
+        ):
+            preparation.direction = direction.to_direction(cmd)
+            return False
+
         self.preparation = None
+        element = ELEMENTS.get(cmd)
+        spell = preparation.cast(self, element) if element else None
+        if spell is None:
+            self.life -= 1
+        else:
+            game.active_spells.append(spell)
         return True

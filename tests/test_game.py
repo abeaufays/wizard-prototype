@@ -14,7 +14,8 @@ class GameTests(unittest.TestCase):
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
     def test_ball_moves_on_cast_and_lasts_ten_turns(self):
-        self.assertEqual(self.play("fbl"), [[(5, 6)]])
+        self.assertEqual(self.play("bl"), [])
+        self.assertEqual(self.play("f"), [[(5, 6)]])
         spell = self.game.active_spells[0]
         self.assertIs(spell.caster, self.game.player)
         self.assertIs(spell.element, Element.FIRE)
@@ -23,11 +24,11 @@ class GameTests(unittest.TestCase):
         self.assertEqual(self.play("j"), [])
 
     def test_ray_lasts_one_turn(self):
-        self.assertEqual(self.play("irk"), [[(row, 5) for row in range(4, -1, -1)]])
+        self.assertEqual(self.play("rki"), [[(row, 5) for row in range(4, -1, -1)]])
         self.assertEqual(self.play("h"), [])
 
     def test_nova_expands_from_cast_position(self):
-        ring, = self.play("an")
+        ring, = self.play("na")
         self.assertEqual(len(ring), 8)
         self.assertNotIn((5, 5), ring)
         ring, = self.play("l")
@@ -35,12 +36,11 @@ class GameTests(unittest.TestCase):
         self.assertNotIn((5, 4), ring)
         self.assertEqual(self.play("l"), [])
 
-    def test_cancel_costs_a_turn_only_at_form_prompt(self):
-        self.assertEqual(self.play("fblib "), [[(5, 6)]])
-        self.assertEqual(self.play("i "), [[(5, 7)]])
+    def test_cancel_is_free_before_and_after_aiming(self):
+        self.assertEqual(self.play("blfb rk "), [[(5, 6)]])
         self.assertEqual(self.game.player.life, 10)
 
     def test_invalid_choices_cost_life_and_end_preparation(self):
-        self.assertEqual(self.play("xfkabr"), [])
+        self.assertEqual(self.play("xbfrkl"), [])
         self.assertEqual(self.game.player.life, 8)
-        self.assertEqual(self.play("fbl"), [[(5, 6)]])
+        self.assertEqual(self.play("blf"), [[(5, 6)]])

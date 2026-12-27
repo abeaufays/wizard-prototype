@@ -17,19 +17,19 @@ class Form(Enum):
 
 @dataclass
 class SpellPreparation:
-    element: objects.Element
-    form: Form | None = None
+    form: Form
+    direction: Direction | None = None
 
     def cast(
-        self, caster: "Wizard", direction: Direction | None = None
+        self, caster: "Wizard", element: objects.Element
     ) -> objects.ActiveSpell | None:
         if self.form is Form.NOVA:
-            return objects.Nova(caster, self.element)
-        if direction is None:
+            return objects.Nova(caster, element)
+        if self.direction is None:
             return None
         match self.form:
             case Form.BALL:
-                return objects.Projectile(caster, direction.value, self.element)
+                return objects.Projectile(caster, self.direction.value, element)
             case Form.RAY:
-                return objects.Ray(caster, direction.value, self.element)
+                return objects.Ray(caster, self.direction.value, element)
         return None

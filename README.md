@@ -12,9 +12,13 @@ Motions and Operators in Vim reminded me a bit of Magicka, and I thought it woul
 
 ## General Ideas
 You can move your wizard with `hjkl`   
-Cast a spell by selecting an element and a form. Balls and rays also need a direction.
+Choose a form first. The final element casts the spell and advances one turn.
 
-You can use `Space` to cancel a spell mid-cast  
+- `blf` casts a fireball to the right.
+- `rki` casts an ice ray upwards.
+- `nf` casts a fire nova centered on you.
+
+Press `Space` to cancel without spending a turn. An invalid choice mid-cast costs one life and one turn.
 `q` will quit the game  
 
 ### Elements
