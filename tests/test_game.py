@@ -1,5 +1,6 @@
 import unittest
 
+from wizard_prototype.game.outcome import Outcome
 from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.game.state import GameState
 
@@ -12,6 +13,47 @@ class GameTests(unittest.TestCase):
         for key in keys:
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
+
+    def test_push_without_a_projectile_is_free(self):
+        self.play("p")
+        self.assertEqual(
+            self.game.latest_outcome, Outcome("unavailable action", "No eligible projectile")
+        )
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+
+    def test_invalid_ball_direction_costs_one_life_and_turn(self):
+        self.assertEqual(self.play("blfb5"), [[(5, 7)]])
+        self.assertEqual(
+            self.game.latest_outcome, Outcome("invalid input", "Expected a direction")
+        )
+        self.assertEqual(self.game.player.life, 9)
+        self.assertIsNone(self.game.player.preparation)
+
+    def test_missing_projectile_rank_fails_once(self):
+        self.assertEqual(self.play("blfp9n"), [[(5, 7)]])
+        self.assertEqual(
+            self.game.latest_outcome, Outcome("failed action", "Projectile rank out of range")
+        )
+        self.assertEqual(self.game.player.life, 9)
+        self.assertIsNone(self.game.player.preparation)
+
+    def test_oversized_rank_still_reports_a_failed_action(self):
+        self.play("blfp" + "9" * 4301 + "n")
+        self.assertEqual(
+            self.game.latest_outcome, Outcome("failed action", "Projectile rank out of range")
+        )
+
+    def test_only_completed_actions_advance_the_projectile(self):
+        self.assertEqual(self.play("blf"), [[(5, 6)]])
+        self.assertEqual(self.play("?p9"), [[(5, 6)]])
+        self.assertEqual(self.play(" "), [[(5, 6)]])
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.play("j"), [[(5, 7)]])
+        self.assertEqual(self.play("pnk"), [[(4, 7)]])
+        self.assertEqual(self.game.latest_outcome, Outcome("success"))
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
 
     def test_push_ranks_only_projectiles_and_waits_for_direction(self):
         self.play("blfnibjarkf")
