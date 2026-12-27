@@ -37,19 +37,22 @@ class Push:
 
         candidates = self.candidates
         rank = self.rank or 1
-        if cmd not in ("n", "o", "c"):
-            return Outcome("invalid input", "Invalid projectile selector")
-        if rank > len(candidates):
-            return Outcome("failed action", "Projectile rank out of range")
         match cmd:
             case "n":
-                self.target = candidates[rank - 1]
+                index = rank - 1
             case "o":
-                self.target = candidates[-rank]
+                index = -rank
             case "c":
                 def distance(spell: Projectile) -> int:
                     row, column = utils.sub(spell.position, origin)
                     return abs(row) + abs(column)
 
-                self.target = sorted(candidates, key=distance)[rank - 1]
+                candidates = sorted(candidates, key=distance)
+                index = rank - 1
+            case _:
+                return Outcome("invalid input", "Invalid projectile selector")
+
+        if rank > len(candidates):
+            return Outcome("failed action", "Projectile rank out of range")
+        self.target = candidates[index]
         return None
