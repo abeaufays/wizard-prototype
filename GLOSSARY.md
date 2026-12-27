@@ -10,6 +10,9 @@ What a wizard chooses to do, such as pushing a projectile. A complete action has
 **Action preparation**:
 The choices a wizard makes for one unfinished **Action**. A wizard can prepare one action at a time.
 
+**Outcome**:
+The result of success, cancellation or a **Blunder**. Partial commands and ignored keys leave the latest outcome unchanged.
+
 **Blunder**:
 An instance of **Invalid input**, an **Unavailable action** or a **Failed action**. Cancelling preparation and pressing an unrecognized key while idle are not blunders.
 
