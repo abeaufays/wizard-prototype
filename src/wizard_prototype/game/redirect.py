@@ -10,8 +10,21 @@ class Redirect:
         ]
         self.rank: int | None = None
         self.target: Projectile | None = None
+        self.labels: dict[str, Projectile] = {}
 
     def select(self, cmd: str, origin: utils.Vec2D) -> bool:
+        if self.labels:
+            self.target = self.labels.get(cmd)
+            self.labels.clear()
+            return self.target is not None
+        if cmd == "s" and self.rank is None:
+            # One label per tile, with the newest projectile on top.
+            visible = {}
+            for projectile in self.candidates:
+                visible.setdefault(projectile.position, projectile)
+            # At most one projectile per turn, each lasting ten turns.
+            self.labels = dict(zip("asdfghjklz", visible.values()))
+            return True
         if cmd.isascii() and cmd.isdigit():
             rank = (self.rank or 0) * 10 + int(cmd)
             if rank == 0:

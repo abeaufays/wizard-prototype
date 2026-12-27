@@ -49,6 +49,11 @@ or `c` (closest), then enter a direction. For example, `d2nk` turns the
 second newest projectile upwards. Closest counts horizontal and vertical
 steps, with newer projectiles winning ties.
 
+Alternatively press `ds` to show temporary labels. Type a displayed letter,
+then a direction. For example, `dsak` redirects the projectile labelled
+`a` upwards. Overlapping projectiles share a tile, so only the newest gets
+a label. Use rank to reach the others.
+
 Only projectiles with movement remaining qualify. With none, `d` does nothing.
 Choosing is free. The final direction spends one turn and moves the projectile
 without resetting its lifetime. Space cancels. Invalid choices cost one life and one turn.

@@ -34,6 +34,12 @@ class GameTests(unittest.TestCase):
         self.assertEqual(self.play("d2n"), [[(5, 7)]])
         self.assertEqual(self.game.player.life, 9)
 
+    def test_label_cancel_and_invalid_label(self):
+        self.assertEqual(self.play("blfds dsa "), [[(5, 6)]])
+        self.assertEqual(self.game.player.life, 10)
+        self.assertEqual(self.play("dsx"), [[(5, 7)]])
+        self.assertEqual(self.game.player.life, 9)
+
     def test_no_redirect_after_final_step(self):
         self.play("blf" + "k" * 9 + "d")
         self.assertIsNone(self.game.player.preparation)
