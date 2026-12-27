@@ -11,7 +11,11 @@ Motions and Operators in Vim reminded me a bit of Magicka, and I thought it woul
 ```uv run wizard-prototype```
 
 ## General Ideas
-You can move your wizard with `hjkl`   
+Move one tile with `hjkl`.
+Blink with `B`, an optional positive distance and a direction.
+`B5l` moves five tiles right in one turn. `Bk` moves one tile up.
+The direction completes Blink immediately.
+
 Choose a form first. The final element casts the spell and advances one turn.
 
 - `blf` casts a fireball to the right.

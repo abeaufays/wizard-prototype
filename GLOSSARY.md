@@ -50,6 +50,9 @@ A specific tile chosen for an **Action**, such as the landing tile of a blink or
 **Motion**:
 A **Relative selector** that identifies a tile by a single **Direction** and an optional distance from a **Reference**. The reference must be something present in the world, such as the **Caster**, a landmark or an **Active spell**. A tile selected by another motion cannot serve as that reference.
 
+**Blink**:
+A spell that moves the **Caster** directly to a **Destination** in one **Turn**.
+
 **Selector**:
 A way to make one **Selection**, such as a **Motion** or a search for the nearest enemy.
 

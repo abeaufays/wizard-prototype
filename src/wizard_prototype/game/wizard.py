@@ -17,7 +17,7 @@ class Wizard:
     def __init__(self, position: utils.Vec2D) -> None:
         self.position = position
         self.life = 10
-        self.preparation: SpellPreparation | None = None
+        self.preparation: SpellPreparation | direction.Motion | None = None
 
     def handle_input(self, cmd: str, game: "GameState") -> bool:
         """Return whether the command spends a turn."""
@@ -26,13 +26,25 @@ class Wizard:
             if direction.is_direction(cmd):
                 self.position = utils.add(self.position, direction.to_direction(cmd).value)
                 return True
-            if form := FORMS.get(cmd):
+            if cmd == "B":
+                self.preparation = direction.Motion()
+            elif form := FORMS.get(cmd):
                 self.preparation = SpellPreparation(form)
             return False
 
         if cmd == " ":
             self.preparation = None
             return False
+
+        if isinstance(preparation, direction.Motion):
+            if not preparation.accept(cmd):
+                self.life -= 1
+            elif preparation.direction is None:
+                return False
+            else:
+                self.position = preparation.destination(self.position)
+            self.preparation = None
+            return True
 
         if preparation.motion is not None:
             if preparation.motion.accept(cmd):

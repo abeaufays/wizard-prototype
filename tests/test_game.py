@@ -13,6 +13,20 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
+    def test_blink_spends_one_turn_only_on_direction(self):
+        self.assertEqual(self.play("blfB12"), [[(5, 6)]])
+        self.assertEqual(self.game.player.position, (5, 5))
+        self.assertEqual(self.play("l"), [[(5, 7)]])
+        self.assertEqual(self.game.player.position, (5, 17))
+        self.assertEqual(self.play("Bk"), [[(5, 8)]])
+        self.assertEqual(self.game.player.position, (4, 17))
+
+    def test_cancel_blink_discards_distance(self):
+        self.assertEqual(self.play("blfB5 "), [[(5, 6)]])
+        self.play("Bh")
+        self.assertEqual(self.game.player.position, (5, 4))
+        self.assertEqual(self.game.player.life, 10)
+
     def test_ball_moves_on_cast_and_lasts_ten_turns(self):
         self.assertEqual(self.play("bl"), [])
         self.assertEqual(self.play("f"), [[(5, 6)]])
@@ -47,7 +61,7 @@ class GameTests(unittest.TestCase):
                 self.assertIn((center[0] + 1, center[1]), nova.affected_tiles())
 
     def test_invalid_motion_spends_one_turn_and_one_life(self):
-        for keys in ["b2", "r2", "n0", "n5f", "n3j2"]:
+        for keys in ["b2", "r2", "n0", "n5f", "n3j2", "B0", "B5f"]:
             with self.subTest(keys=keys):
                 self.game = GameState()
                 self.assertEqual(self.play("blf" + keys), [[(5, 7)]])
