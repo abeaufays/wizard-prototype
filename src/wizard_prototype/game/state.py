@@ -15,13 +15,10 @@ class GameState:
         if self.player.handle_input(cmd, self):
             self.new_turn()
 
-    def new_turn(self):
-        expired_spells = []
-
+    def new_turn(self) -> None:
+        # The casting turn is the first visible turn.
+        self.active_spells = [
+            spell for spell in self.active_spells if spell.age < spell.lifetime
+        ]
         for spell in self.active_spells:
-            spell.update()
-            if spell.lifetime() < 0:
-                expired_spells.append(spell)
-
-        for expired_spell in expired_spells:
-            self.active_spells.remove(expired_spell)
+            spell.advance()

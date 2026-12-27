@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 from wizard_prototype import utils
 
-
 if TYPE_CHECKING:
     from wizard_prototype.game.wizard import Wizard
 
@@ -21,48 +20,44 @@ class ActiveSpell(abc.ABC):
         self.caster = caster
         self.origin = caster.position
         self.element = element
+        self.age = 0
 
-    @abc.abstractmethod
-    def lifetime(self) -> int: ...
+    lifetime: int
+
+    def advance(self) -> None:
+        self.age += 1
 
     @abc.abstractmethod
     def affected_tiles(self) -> list[utils.Vec2D]: ...
 
-    @abc.abstractmethod
-    def update(self) -> None: ...
-
 
 class Projectile(ActiveSpell):
+    lifetime = 10
+
     def __init__(
         self, caster: "Wizard", direction: utils.Vec2D, element: Element
     ) -> None:
         super().__init__(caster, element)
         self.direction = direction
         self.position = self.origin
-        self._lifetime = 10
 
-    def lifetime(self) -> int:
-        return self._lifetime
+    def advance(self) -> None:
+        super().advance()
+        self.position = utils.add(self.position, self.direction)
 
     def affected_tiles(self) -> list[utils.Vec2D]:
         return [self.position]
 
-    def update(self) -> None:
-        self.position = utils.add(self.position, self.direction)
-        self._lifetime -= 1
-
 
 class Ray(ActiveSpell):
+    lifetime = 1
+
     def __init__(
         self, caster: "Wizard", direction: utils.Vec2D, element: Element
     ) -> None:
         super().__init__(caster, element)
         self.direction = direction
         self.range = 5
-        self._lifetime = 1
-
-    def lifetime(self) -> int:
-        return self._lifetime
 
     def affected_tiles(self) -> list[utils.Vec2D]:
         result = []
@@ -70,20 +65,12 @@ class Ray(ActiveSpell):
             result.append(utils.add(self.origin, utils.mult(self.direction, i)))
         return result
 
-    def update(self) -> None:
-        self._lifetime -= 1
-
 
 class Nova(ActiveSpell):
-    def __init__(self, caster: "Wizard", element: Element) -> None:
-        super().__init__(caster, element)
-        self._radius = 0
-
-    def lifetime(self) -> int:
-        return 2 - self._radius
+    lifetime = 2
 
     def affected_tiles(self) -> list[utils.Vec2D]:
-        radius = self._radius
+        radius = self.age
         if radius == 0:
             return []
         return [
@@ -92,6 +79,3 @@ class Nova(ActiveSpell):
             for column in range(-radius, radius + 1)
             if round(math.hypot(row, column)) == radius
         ]
-
-    def update(self) -> None:
-        self._radius += 1
