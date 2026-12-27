@@ -60,6 +60,17 @@ relationship. The tree could equally come from another selector, such as
 Keep that distinction when adding selectors. A thing in the world can anchor
 a motion. A tile produced by a previous motion cannot.
 
+## Separate preparation from execution
+
+The player controls a wizard. The wizard owns the choices made so far.
+After `p2n`, the display should be able to show the selected projectile
+and the missing direction without replaying keys. Keep the Vim grammar
+close to preparation and avoid duplicating it in a second command language.
+
+Execution takes a complete action. A test or an enemy wizard can supply one
+directly. Check world conditions at execution so every caller follows the
+same rules, even when it skips interactive preparation.
+
 ## Preserve the rhythm of play
 
 Movement completes immediately. Other actions can take several keystrokes.
@@ -69,6 +80,9 @@ and temporary labels while the world stays unchanged, so cancellation needs no u
 The outcome determines turn cost. Completion spends one turn. Invalid input
 during preparation and failed actions currently cost one life and one turn each.
 Keep these outcomes distinct so we can explain what went wrong.
+An unavailable action costs nothing today. Pressing `p` with no eligible
+projectile should still give visible feedback. Explain the mistake independently
+of whether it carries a penalty.
 If we introduce mana, the individual choices made during preparation will
 also matter. The outcome alone cannot tell us how much a spell should cost.
 

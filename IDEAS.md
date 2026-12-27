@@ -34,6 +34,12 @@ Would reversing their order change the result?
 The first element currently completes a cast.
 How could a player signal a combination while keeping single-element casts immediate?
 
+## Consequences for blunders
+
+How should a mistyped command, an unavailable action and an impossible
+selection affect play? Would losing a turn alone make mistakes matter?
+Consider how players can learn the grammar without exhausting their life.
+
 ## Mana and unlocks
 
 Unlocking a selector could give the player new ways to use several familiar spells at once.
