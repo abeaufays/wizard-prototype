@@ -8,6 +8,7 @@ Keep balance, mana and progression out of scope until explicitly requested.
 
 ## Domain modeling
 
+- Read DESIGN.md for the reasoning behind gameplay constraints. Update it when those decisions change.
 - Read GLOSSARY.md before introducing or changing domain concepts.
 - Use the same terms in code and documentation. Update the glossary as decisions settle.
 - Discuss unresolved gameplay rules before implementing them.
