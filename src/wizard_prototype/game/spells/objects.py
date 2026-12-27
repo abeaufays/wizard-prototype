@@ -69,6 +69,10 @@ class Ray(ActiveSpell):
 class Nova(ActiveSpell):
     lifetime = 2
 
+    def __init__(self, caster: "Wizard", element: Element, center: utils.Vec2D) -> None:
+        super().__init__(caster, element)
+        self.origin = center
+
     def affected_tiles(self) -> list[utils.Vec2D]:
         radius = self.age
         if radius == 0:

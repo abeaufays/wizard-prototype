@@ -17,6 +17,7 @@ Choose a form first. The final element casts the spell and advances one turn.
 - `blf` casts a fireball to the right.
 - `rki` casts an ice ray upwards.
 - `nf` casts a fire nova centered on you.
+- `n5lf` centers it five tiles right. Use one direction with an optional positive distance (`nlf` means `n1lf`). Balls and rays take only a direction.
 
 Press `Space` to cancel without spending a turn. An invalid choice mid-cast costs one life and one turn.
 `q` will quit the game  
