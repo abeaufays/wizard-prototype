@@ -1,9 +1,21 @@
 from __future__ import annotations
 
 import abc
+from enum import Enum
+from typing import TYPE_CHECKING
 
 from wizard_prototype import utils
-from wizard_prototype.game import state, wizard
+from wizard_prototype.game import wizard
+from wizard_prototype.game.spells import objects
+
+if TYPE_CHECKING:
+    from wizard_prototype.game import state
+
+
+class Form(Enum):
+    BALL = "ball"
+    RAY = "ray"
+    NOVA = "nova"
 
 
 class SpellPreparation(abc.ABC):
@@ -27,16 +39,14 @@ class Elemental(SpellPreparation):
     def __init__(self, caster: wizard.Wizard, element: str) -> None:
         super().__init__(caster)
         self.element = element
-        self._required_states = [
+        self._required_states: list[wizard.SpellCastingState] = [
             wizard.FormPending(self.caster, self),
-            wizard.DirectionPending(self.caster, self),
         ]
 
-    def assign_direction(self, direction: utils.Vec2D) -> bool:
-        assert self.form
-        if not self.form.needs_direction():
-            raise ValueError
-        self.direction = direction
+    def assign_form(self, form: Form) -> None:
+        super().assign_form(form)
+        if form in (Form.BALL, Form.RAY):
+            self._required_states.append(wizard.DirectionPending(self.caster, self))
 
     def next_state(self) -> wizard.SpellCastingState | None:
         if self._required_states:
@@ -45,73 +55,14 @@ class Elemental(SpellPreparation):
             return None
 
     def effect(self, game_state: state.GameState) -> None:
-        assert self.form
-        game_state.tangible_spells.append(self.form)
+        origin = self.caster.position
+        spell_object: objects.SpellObject
+        match self.form:
+            case Form.BALL:
+                spell_object = objects.Projectile(origin, self.direction, self.element)
+            case Form.RAY:
+                spell_object = objects.Ray(origin, self.direction, self.element)
+            case Form.NOVA:
+                spell_object = objects.Nova(origin, self.element)
 
-
-class Form(abc.ABC):
-    def __init__(self, spell: SpellPreparation) -> None:
-        self.spell = spell
-
-    @abc.abstractmethod
-    def needs_direction(self) -> bool: ...
-
-    @abc.abstractmethod
-    def lifetime(self) -> int: ...
-
-    @abc.abstractmethod
-    def affected_tiles(self) -> list[utils.Vec2D]: ...
-
-    @abc.abstractmethod
-    def update(self) -> None: ...
-
-    def display(self) -> str:
-        return self.spell.element
-
-
-class ProjectileForm(Form):
-    def __init__(self, spell: SpellPreparation, casted_from: utils.Vec2D) -> None:
-        super().__init__(spell)
-        self.casted_from = casted_from
-        self.position = casted_from
-        self._lifetime = 10
-
-    def needs_direction(self) -> bool:
-        return True
-
-    def lifetime(self) -> int:
-        return self._lifetime
-
-    def affected_tiles(self) -> list[utils.Vec2D]:
-        return [self.position]
-
-    def update(self) -> None:
-        assert self.spell.direction
-        self.position = utils.add(self.position, self.spell.direction)
-        self._lifetime -= 1
-
-
-class RayForm(Form):
-    def __init__(self, spell: SpellPreparation, casted_from: utils.Vec2D) -> None:
-        super().__init__(spell)
-        self.casted_from = casted_from
-        self.range = 5
-        self._lifetime = 1
-
-    def needs_direction(self) -> bool:
-        return True
-
-    def lifetime(self) -> int:
-        return self._lifetime
-
-    def affected_tiles(self) -> list[utils.Vec2D]:
-        assert self.spell.direction
-        result = []
-        for i in range(1, self.range + 1):
-            result.append(
-                utils.add(self.casted_from, utils.mult(self.spell.direction, i))
-            )
-        return result
-
-    def update(self) -> None:
-        self._lifetime -= 1
+        game_state.tangible_spells.append(spell_object)

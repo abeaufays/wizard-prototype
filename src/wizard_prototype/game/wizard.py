@@ -86,15 +86,11 @@ class FormPending(SpellCastingState):
                 return True
 
             case "b":
-                form = casting.ProjectileForm(
-                    spell=self.current_spell,
-                    casted_from=self.wizard.position,
-                )
+                form = casting.Form.BALL
             case "r":
-                form = casting.RayForm(
-                    spell=self.current_spell,
-                    casted_from=self.wizard.position,
-                )
+                form = casting.Form.RAY
+            case "n":
+                form = casting.Form.NOVA
 
             # Fail spell
             case _:
