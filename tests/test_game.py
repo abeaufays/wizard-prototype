@@ -13,6 +13,47 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
+    def test_action_costs(self):
+        self.play("blf")
+        ball = self.game.active_spells[0]
+        for keys, position, life in [
+            ("?bl", (5, 6), 10),
+            (" ", (5, 6), 10),
+            ("j", (5, 7), 10),
+            ("t2j", (5, 8), 10),
+            ("blf", (5, 9), 10),
+            ("rkf", (5, 10), 10),
+            ("nf", (5, 11), 10),
+            ("pok", (4, 11), 10),
+            ("b5", (3, 11), 9),
+            ("p9n", (2, 11), 8),
+        ]:
+            with self.subTest(keys=keys):
+                self.play(keys)
+                self.assertEqual(ball.position, position)
+                self.assertEqual(self.game.player.life, life)
+                if keys == "?bl":
+                    self.assertIsNotNone(self.game.player.preparation)
+                else:
+                    self.assertIsNone(self.game.player.preparation)
+
+    def test_latest_blunder(self):
+        self.play("p")
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+        self.assertEqual(self.game.latest_outcome.kind, "unavailable action")
+        self.assertEqual(self.game.latest_outcome.reason, "No eligible projectile")
+        self.play("blfp9n")
+        self.assertEqual(self.game.latest_outcome.kind, "failed action")
+        self.assertEqual(self.game.latest_outcome.reason, "No projectile at that rank")
+        self.play("b5")
+        self.assertEqual(self.game.latest_outcome.kind, "invalid input")
+        self.assertEqual(self.game.latest_outcome.reason, "Expected a direction")
+
+    def test_push_rank_beyond_integer_formatting_limit(self):
+        self.assertEqual(self.play("blfp" + "9" * 4301 + "n"), [[(5, 7)]])
+        self.assertEqual(self.game.latest_outcome.kind, "failed action")
+
     def test_push_ranks_only_projectiles_and_waits_for_direction(self):
         self.play("blfnibjarkf")
         ball = self.game.active_spells[0]
@@ -43,6 +84,8 @@ class GameTests(unittest.TestCase):
     def test_no_push_after_final_step(self):
         self.play("blf" + "k" * 9 + "p")
         self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.active_spells[0].age, 10)
+        self.assertEqual(self.game.latest_outcome.kind, "unavailable action")
         self.assertEqual(self.play("j"), [])
 
     def test_teleport_spends_one_turn_only_on_direction(self):
