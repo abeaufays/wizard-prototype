@@ -13,6 +13,21 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
+    def test_action_costs(self):
+        for keys, turns, penalty in [
+            ("x", 0, 0), ("pn ", 0, 0), ("bl ", 0, 0), ("t5 ", 0, 0),
+            ("h", 1, 0), ("bkf", 1, 0), ("rki", 1, 0), ("na", 1, 0),
+            ("t5j", 1, 0), ("pnl", 1, 0), ("p9n", 1, 1), ("b5", 1, 1),
+        ]:
+            with self.subTest(keys=keys):
+                self.game = GameState()
+                self.play("blf")
+                ball = self.game.active_spells[0]
+                self.play(keys)
+                self.assertEqual(ball.position, (5, 6 + turns))
+                self.assertEqual(self.game.player.life, 10 - penalty)
+                self.assertIsNone(self.game.player.preparation)
+
     def test_push_ranks_only_projectiles_and_waits_for_direction(self):
         self.play("blfnibjarkf")
         ball = self.game.active_spells[0]
