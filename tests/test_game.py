@@ -13,6 +13,27 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
+    def test_latest_outcome(self):
+        self.play("p")
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+        self.assertEqual(self.game.latest_outcome.kind, "unavailable action")
+        self.assertEqual(self.game.latest_outcome.reason, "No projectile can move")
+        self.play("blf")
+        self.assertEqual(self.game.latest_outcome.kind, "success")
+        self.assertIsNone(self.game.latest_outcome.reason)
+        self.play("p9n")
+        self.assertEqual(self.game.latest_outcome.kind, "failed action")
+        self.assertEqual(self.game.latest_outcome.reason, "No projectile at that rank")
+        self.play("p9x")
+        self.assertEqual(self.game.latest_outcome.kind, "invalid input")
+        self.assertEqual(self.game.latest_outcome.reason, "Expected a projectile selector")
+        self.play("b5")
+        self.assertEqual(self.game.latest_outcome.kind, "invalid input")
+        self.assertEqual(self.game.latest_outcome.reason, "Expected a direction")
+        self.play("n2?")
+        self.assertEqual(self.game.latest_outcome.reason, "Expected a direction")
+
     def test_action_costs(self):
         for keys, position, life in [
             ("j", (5, 7), 10),
