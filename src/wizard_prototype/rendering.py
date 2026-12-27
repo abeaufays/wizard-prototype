@@ -1,7 +1,11 @@
 import curses
 
 from wizard_prototype.game import state
+from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.utils import Vec2D
+
+
+GLYPHS = {Element.FIRE: "󰈸", Element.ICE: "󰜗", Element.AIR: ""}
 
 
 class Renderer:
@@ -13,9 +17,9 @@ class Renderer:
 
         self._draw_character(game_state.player.position, "")
 
-        for spell in game_state.tangible_spells:
+        for spell in game_state.active_spells:
             for position in spell.affected_tiles():
-                self._draw_character(position, spell.display())  # TODO
+                self._draw_character(position, GLYPHS[spell.element])
 
     def _draw_character(self, position: Vec2D, char: str) -> None:
         row, column = position

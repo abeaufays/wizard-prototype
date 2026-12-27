@@ -1,5 +1,6 @@
 import unittest
 
+from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.game.state import GameState
 
 
@@ -10,10 +11,13 @@ class GameTests(unittest.TestCase):
     def play(self, keys):
         for key in keys:
             self.game.update(key)
-        return [spell.affected_tiles() for spell in self.game.tangible_spells]
+        return [spell.affected_tiles() for spell in self.game.active_spells]
 
     def test_ball_moves_on_cast_and_lasts_ten_turns(self):
         self.assertEqual(self.play("fbl"), [[(5, 6)]])
+        spell = self.game.active_spells[0]
+        self.assertIs(spell.caster, self.game.player)
+        self.assertIs(spell.element, Element.FIRE)
         self.assertEqual(self.play("k" * 9), [[(5, 15)]])
         self.assertEqual(self.game.player.position, (-4, 5))
         self.assertEqual(self.play("j"), [])

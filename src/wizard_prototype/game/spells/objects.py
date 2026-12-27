@@ -1,13 +1,26 @@
 import abc
 import math
+from enum import Enum
+from typing import TYPE_CHECKING
 
 from wizard_prototype import utils
 
 
-class SpellObject(abc.ABC):
-    def __init__(self, origin: utils.Vec2D, glyph: str) -> None:
-        self.origin = origin
-        self.glyph = glyph
+if TYPE_CHECKING:
+    from wizard_prototype.game.wizard import Wizard
+
+
+class Element(Enum):
+    FIRE = "fire"
+    ICE = "ice"
+    AIR = "air"
+
+
+class ActiveSpell(abc.ABC):
+    def __init__(self, caster: "Wizard", element: Element) -> None:
+        self.caster = caster
+        self.origin = caster.position
+        self.element = element
 
     @abc.abstractmethod
     def lifetime(self) -> int: ...
@@ -18,17 +31,14 @@ class SpellObject(abc.ABC):
     @abc.abstractmethod
     def update(self) -> None: ...
 
-    def display(self) -> str:
-        return self.glyph
 
-
-class Projectile(SpellObject):
+class Projectile(ActiveSpell):
     def __init__(
-        self, origin: utils.Vec2D, direction: utils.Vec2D, glyph: str
+        self, caster: "Wizard", direction: utils.Vec2D, element: Element
     ) -> None:
-        super().__init__(origin, glyph)
+        super().__init__(caster, element)
         self.direction = direction
-        self.position = origin
+        self.position = self.origin
         self._lifetime = 10
 
     def lifetime(self) -> int:
@@ -42,11 +52,11 @@ class Projectile(SpellObject):
         self._lifetime -= 1
 
 
-class Ray(SpellObject):
+class Ray(ActiveSpell):
     def __init__(
-        self, origin: utils.Vec2D, direction: utils.Vec2D, glyph: str
+        self, caster: "Wizard", direction: utils.Vec2D, element: Element
     ) -> None:
-        super().__init__(origin, glyph)
+        super().__init__(caster, element)
         self.direction = direction
         self.range = 5
         self._lifetime = 1
@@ -64,9 +74,9 @@ class Ray(SpellObject):
         self._lifetime -= 1
 
 
-class Nova(SpellObject):
-    def __init__(self, origin: utils.Vec2D, glyph: str) -> None:
-        super().__init__(origin, glyph)
+class Nova(ActiveSpell):
+    def __init__(self, caster: "Wizard", element: Element) -> None:
+        super().__init__(caster, element)
         self._radius = 0
 
     def lifetime(self) -> int:

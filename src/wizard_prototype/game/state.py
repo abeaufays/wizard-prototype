@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 class GameState:
     def __init__(self) -> None:
-        self.tangible_spells: list[objects.SpellObject] = []
+        self.active_spells: list[objects.ActiveSpell] = []
         self.player = wizard.Wizard(position=(5, 5))
 
     def update(self, cmd: str):
@@ -17,10 +17,10 @@ class GameState:
     def new_turn(self):
         expired_spells = []
 
-        for spell in self.tangible_spells:
+        for spell in self.active_spells:
             spell.update()
             if spell.lifetime() < 0:
                 expired_spells.append(spell)
 
         for expired_spell in expired_spells:
-            self.tangible_spells.remove(expired_spell)
+            self.active_spells.remove(expired_spell)

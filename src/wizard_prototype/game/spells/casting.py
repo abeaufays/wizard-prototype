@@ -36,7 +36,7 @@ class SpellPreparation(abc.ABC):
 
 
 class Elemental(SpellPreparation):
-    def __init__(self, caster: wizard.Wizard, element: str) -> None:
+    def __init__(self, caster: wizard.Wizard, element: objects.Element) -> None:
         super().__init__(caster)
         self.element = element
         self._required_states: list[wizard.SpellCastingState] = [
@@ -55,14 +55,13 @@ class Elemental(SpellPreparation):
             return None
 
     def effect(self, game_state: state.GameState) -> None:
-        origin = self.caster.position
-        spell_object: objects.SpellObject
+        spell_object: objects.ActiveSpell
         match self.form:
             case Form.BALL:
-                spell_object = objects.Projectile(origin, self.direction, self.element)
+                spell_object = objects.Projectile(self.caster, self.direction, self.element)
             case Form.RAY:
-                spell_object = objects.Ray(origin, self.direction, self.element)
+                spell_object = objects.Ray(self.caster, self.direction, self.element)
             case Form.NOVA:
-                spell_object = objects.Nova(origin, self.element)
+                spell_object = objects.Nova(self.caster, self.element)
 
-        game_state.tangible_spells.append(spell_object)
+        game_state.active_spells.append(spell_object)

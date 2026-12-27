@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from wizard_prototype import utils
 from wizard_prototype.game import direction as direction_utils
 from wizard_prototype.game.spells import casting
+from wizard_prototype.game.spells.objects import Element
 
 if TYPE_CHECKING:
     from wizard_prototype.game import state
@@ -55,15 +56,15 @@ class Normal(SpellCastingState):
             match cmd:
                 case "f":
                     spell: casting.SpellPreparation = casting.Elemental(
-                        caster=self.wizard, element="󰈸"
+                        caster=self.wizard, element=Element.FIRE
                     )
                 case "i":
                     spell: casting.SpellPreparation = casting.Elemental(
-                        caster=self.wizard, element="󰜗"
+                        caster=self.wizard, element=Element.ICE
                     )
                 case "a":
                     spell: casting.SpellPreparation = casting.Elemental(
-                        caster=self.wizard, element=""
+                        caster=self.wizard, element=Element.AIR
                     )
                 # Ignore other inputs
                 case _:
