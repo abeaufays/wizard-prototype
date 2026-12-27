@@ -7,6 +7,15 @@ A wizard prepares and casts spells to affect the world.
 **Action**:
 What a wizard chooses to do before supplying any required details, such as pushing a projectile.
 
+**Action preparation**:
+The choices a wizard makes for one unfinished **Action**. A wizard can prepare one action at a time.
+
+**Invalid input**:
+A command that does not fit the current **Action preparation**, such as a distance where a direction is required.
+
+**Failed action**:
+An **Action** that cannot proceed despite valid input, such as selecting the ninth newest projectile when only two are eligible.
+
 **Action parameter**:
 A detail that specifies how to perform an **Action**, such as the projectile to push or its new **Direction**.
 

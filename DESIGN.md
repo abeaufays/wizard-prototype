@@ -62,9 +62,15 @@ a motion. A tile produced by a previous motion cannot.
 
 ## Preserve the rhythm of play
 
-Players can inspect labels, choose parameters and cancel without advancing
-the world. Completing an action spends a turn. An invalid choice during
-preparation costs one life and one turn.
+Movement completes immediately. Other actions can take several keystrokes.
+A wizard prepares one action at a time. The display can show partial commands
+and temporary labels while the world stays unchanged, so cancellation needs no undo.
+
+The outcome determines turn cost. Completion spends one turn. Invalid input
+during preparation and failed actions currently cost one life and one turn each.
+Keep these outcomes distinct so we can explain what went wrong.
+If we introduce mana, the individual choices made during preparation will
+also matter. The outcome alone cannot tell us how much a spell should cost.
 
 A faster projectile might eventually cross several tiles in one turn.
 Simulation steps could resolve collisions along the way without giving the
