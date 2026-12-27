@@ -13,6 +13,35 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
+    def test_incomplete_nova_motion_requires_direction(self):
+        self.play("n5x")
+        self.assertEqual(self.game.latest_outcome.reason, "Expected a direction")
+
+    def test_action_costs_and_blunders(self):
+        self.play("p")
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+        self.assertEqual(self.game.latest_outcome.kind, "unavailable action")
+        self.assertEqual(self.game.latest_outcome.reason, "No eligible projectile")
+
+        self.play("blf")
+        ball = self.game.active_spells[0]
+        for keys, age, life in [
+            ("x", 1, 10), ("pn ", 1, 10), ("k", 2, 10),
+            ("nf", 3, 10), ("pnj", 4, 10), ("p9n", 5, 9), ("b5", 6, 8),
+        ]:
+            with self.subTest(keys=keys):
+                self.play(keys)
+                self.assertEqual((ball.age, self.game.player.life), (age, life))
+                self.assertIsNone(self.game.player.preparation)
+                outcome = self.game.latest_outcome
+                if keys == "p9n":
+                    self.assertEqual(outcome.kind, "failed action")
+                    self.assertEqual(outcome.reason, "Projectile rank out of range")
+                elif keys == "b5":
+                    self.assertEqual(outcome.kind, "invalid input")
+                    self.assertEqual(outcome.reason, "Expected a direction")
+
     def test_push_ranks_only_projectiles_and_waits_for_direction(self):
         self.play("blfnibjarkf")
         ball = self.game.active_spells[0]
