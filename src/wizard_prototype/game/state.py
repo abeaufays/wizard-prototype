@@ -12,7 +12,8 @@ class GameState:
         self.player = wizard.Wizard(position=(5, 5))
 
     def update(self, cmd: str):
-        self.player.handle_input(cmd, self)
+        if self.player.handle_input(cmd, self):
+            self.new_turn()
 
     def new_turn(self):
         expired_spells = []
