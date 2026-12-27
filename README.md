@@ -12,9 +12,9 @@ Motions and Operators in Vim reminded me a bit of Magicka, and I thought it woul
 
 ## General Ideas
 Move one tile with `hjkl`.
-Blink with `B`, an optional positive distance and a direction.
-`B5l` moves five tiles right in one turn. `Bk` moves one tile up.
-The direction completes Blink immediately.
+Teleport with `t`, an optional positive distance and a direction.
+`t5l` moves five tiles right in one turn. `tk` moves one tile up.
+The direction completes Teleport immediately.
 
 Choose a form first. The final element casts the spell and advances one turn.
 

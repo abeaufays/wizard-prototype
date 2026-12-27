@@ -45,12 +45,12 @@ The place or thing an **Action** acts on, such as the projectile being redirecte
 An orientation without a distance or endpoint. Balls and rays are aimed in a direction.
 
 **Destination**:
-A specific tile chosen for an **Action**, such as the landing tile of a blink or the center of a nova. Selecting an enemy for a nova fixes its center at the enemy's position at cast time.
+A specific tile chosen for an **Action**, such as the landing tile for **Teleport** or the center of a nova. Selecting an enemy for a nova fixes its center at the enemy's position at cast time.
 
 **Motion**:
 A **Relative selector** that identifies a tile by a single **Direction** and an optional distance from a **Reference**. The reference must be something present in the world, such as the **Caster**, a landmark or an **Active spell**. A tile selected by another motion cannot serve as that reference.
 
-**Blink**:
+**Teleport**:
 A spell that moves the **Caster** directly to a **Destination** in one **Turn**.
 
 **Selector**:

@@ -26,7 +26,7 @@ class Wizard:
             if direction.is_direction(cmd):
                 self.position = utils.add(self.position, direction.to_direction(cmd).value)
                 return True
-            if cmd == "B":
+            if cmd == "t":
                 self.preparation = direction.Motion()
             elif form := FORMS.get(cmd):
                 self.preparation = SpellPreparation(form)
