@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from wizard_prototype import utils
 from wizard_prototype.game import direction
-from wizard_prototype.game.redirect import Redirect
+from wizard_prototype.game.push import Push
 from wizard_prototype.game.spells.casting import Form, SpellPreparation
 from wizard_prototype.game.spells.objects import Element
 
@@ -18,7 +18,7 @@ class Wizard:
     def __init__(self, position: utils.Vec2D) -> None:
         self.position = position
         self.life = 10
-        self.preparation: SpellPreparation | direction.Motion | Redirect | None = None
+        self.preparation: SpellPreparation | direction.Motion | Push | None = None
 
     def handle_input(self, cmd: str, game: "GameState") -> bool:
         """Return whether the command spends a turn."""
@@ -27,10 +27,10 @@ class Wizard:
             if direction.is_direction(cmd):
                 self.position = utils.add(self.position, direction.to_direction(cmd).value)
                 return True
-            if cmd == "d":
-                redirect = Redirect(game.active_spells)
-                if redirect.candidates:
-                    self.preparation = redirect
+            if cmd == "p":
+                push = Push(game.active_spells)
+                if push.candidates:
+                    self.preparation = push
             elif cmd == "t":
                 self.preparation = direction.Motion()
             elif form := FORMS.get(cmd):
@@ -41,7 +41,7 @@ class Wizard:
             self.preparation = None
             return False
 
-        if isinstance(preparation, Redirect):
+        if isinstance(preparation, Push):
             if preparation.target is None:
                 if preparation.select(cmd, self.position):
                     return False

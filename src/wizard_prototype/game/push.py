@@ -2,7 +2,7 @@ from wizard_prototype import utils
 from wizard_prototype.game.spells.objects import ActiveSpell, Projectile
 
 
-class Redirect:
+class Push:
     def __init__(self, spells: list[ActiveSpell]) -> None:
         self.candidates = [
             spell for spell in reversed(spells)

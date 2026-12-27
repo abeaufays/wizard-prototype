@@ -1,7 +1,7 @@
 import curses
 
 from wizard_prototype.game import state
-from wizard_prototype.game.redirect import Redirect
+from wizard_prototype.game.push import Push
 from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.utils import Vec2D
 
@@ -23,7 +23,7 @@ class Renderer:
                 self._draw_character(position, GLYPHS[spell.element])
 
         preparation = game_state.player.preparation
-        if isinstance(preparation, Redirect):
+        if isinstance(preparation, Push):
             for label, projectile in preparation.labels.items():
                 self._draw_character(projectile.position, label + " ")
 

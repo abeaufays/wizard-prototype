@@ -5,10 +5,10 @@ A wizard prepares and casts spells to affect the world.
 ## Language
 
 **Action**:
-What a wizard chooses to do before supplying any required details, such as redirecting a projectile.
+What a wizard chooses to do before supplying any required details, such as pushing a projectile.
 
 **Action parameter**:
-A detail that specifies how to perform an **Action**, such as the projectile to redirect or its new **Direction**.
+A detail that specifies how to perform an **Action**, such as the projectile to push or its new **Direction**.
 
 **Caster**:
 The wizard who originally cast a spell.
@@ -39,7 +39,7 @@ _Avoid_: Tangible spell, spell object
 The place or thing a wizard chooses for an **Action**.
 
 **Target**:
-The place or thing an **Action** acts on, such as the projectile being redirected.
+The place or thing an **Action** acts on, such as the projectile being pushed.
 
 **Direction**:
 An orientation without a distance or endpoint. Balls and rays are aimed in a direction.
@@ -53,8 +53,8 @@ A **Relative selector** that identifies a tile by a single **Direction** and an 
 **Teleport**:
 A spell that moves the **Caster** directly to a **Destination** in one **Turn**.
 
-**Redirect**:
-An **Action** that changes an active projectile's **Direction** for its remaining travel. The original **Caster** and lifetime stay the same.
+**Push**:
+An **Action** that sends a **Target** in a chosen **Direction**. A pushed projectile follows that direction for its remaining travel, keeping its original **Caster** and lifetime.
 
 **Selector**:
 A way to make one **Selection**, such as a **Motion** or a search for the nearest enemy.
@@ -69,7 +69,7 @@ A **Selector** that makes a **Selection** in relation to a **Reference**, such a
 A thing in the world that a wizard might select, such as an enemy or a projectile.
 
 **Eligibility**:
-Whether a **Candidate** is valid for a particular **Action parameter**. For redirection, only active projectiles are eligible as the **Target**.
+Whether a **Candidate** is valid for a particular **Action parameter**. A projectile is eligible for **Push** only while it has movement remaining.
 
 **Category filter**:
 An optional restriction to a group of **Candidates**, such as enemies or active spells. Without a filter, all candidates eligible for the **Action parameter** are considered.

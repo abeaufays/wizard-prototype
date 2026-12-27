@@ -6,12 +6,12 @@ from wizard_prototype.rendering import Renderer
 
 
 class RenderingTests(unittest.TestCase):
-    def test_redirect_labels_overlay_spells_until_selection(self):
+    def test_push_labels_overlay_spells_until_selection(self):
         screen = Mock()
         screen.getmaxyx.return_value = (20, 40)
         renderer = Renderer(screen)
         game = GameState()
-        for key in "blfbjinfds":
+        for key in "blfbjinfps":
             game.update(key)
         renderer.update(game)
         self.assertEqual(screen.addstr.call_args_list[-2:], [

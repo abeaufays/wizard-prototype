@@ -13,10 +13,10 @@ class GameTests(unittest.TestCase):
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
 
-    def test_redirect_ranks_only_projectiles_and_waits_for_direction(self):
+    def test_push_ranks_only_projectiles_and_waits_for_direction(self):
         self.play("blfnibjarkf")
         ball = self.game.active_spells[0]
-        self.play("d2n")
+        self.play("p2n")
         self.assertEqual(ball.position, (5, 9))
         self.play("k")
         self.assertEqual(ball.position, (4, 9))
@@ -24,24 +24,24 @@ class GameTests(unittest.TestCase):
         self.assertIs(self.game.active_spells[0], ball)
         self.assertIs(ball.caster, self.game.player)
 
-    def test_redirect_oldest_and_closest(self):
-        self.play("blfbjadok")
-        self.assertEqual(self.play("dch"), [[(3, 7)], [(7, 4)]])
+    def test_push_oldest_and_closest(self):
+        self.play("blfbjapok")
+        self.assertEqual(self.play("pch"), [[(3, 7)], [(7, 4)]])
 
-    def test_redirect_cancellation_and_invalid_rank(self):
-        self.assertEqual(self.play("blfd dn "), [[(5, 6)]])
+    def test_push_cancellation_and_invalid_rank(self):
+        self.assertEqual(self.play("blfp pn "), [[(5, 6)]])
         self.assertEqual(self.game.player.life, 10)
-        self.assertEqual(self.play("d2n"), [[(5, 7)]])
+        self.assertEqual(self.play("p2n"), [[(5, 7)]])
         self.assertEqual(self.game.player.life, 9)
 
     def test_label_cancel_and_invalid_label(self):
-        self.assertEqual(self.play("blfds dsa "), [[(5, 6)]])
+        self.assertEqual(self.play("blfps psa "), [[(5, 6)]])
         self.assertEqual(self.game.player.life, 10)
-        self.assertEqual(self.play("dsx"), [[(5, 7)]])
+        self.assertEqual(self.play("psx"), [[(5, 7)]])
         self.assertEqual(self.game.player.life, 9)
 
-    def test_no_redirect_after_final_step(self):
-        self.play("blf" + "k" * 9 + "d")
+    def test_no_push_after_final_step(self):
+        self.play("blf" + "k" * 9 + "p")
         self.assertIsNone(self.game.player.preparation)
         self.assertEqual(self.play("j"), [])
 
