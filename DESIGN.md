@@ -67,9 +67,13 @@ After `p2n`, the display should be able to show the selected projectile
 and the missing direction without replaying keys. Keep the Vim grammar
 close to preparation and avoid duplicating it in a second command language.
 
-Execution takes a complete action. A test or an enemy wizard can supply one
-directly. Check world conditions at execution so every caller follows the
-same rules, even when it skips interactive preparation.
+Preparation resolves selections. After `p2nk`, Push carries the selected
+projectile and the direction up. If that projectile expires before execution,
+the action fails. Repeating the selection could push a different projectile.
+
+A test or an enemy wizard can supply a complete action directly. Check world
+conditions at execution so every caller follows the same rules, even when
+it skips interactive preparation.
 
 ## Preserve the rhythm of play
 
@@ -77,14 +81,16 @@ Movement completes immediately. Other actions can take several keystrokes.
 A wizard prepares one action at a time. The display can show partial commands
 and temporary labels while the world stays unchanged, so cancellation needs no undo.
 
-The outcome determines turn cost. Completion spends one turn. Invalid input
+Actions apply their own effects. The game uses the outcome to advance time
+and apply any blunder penalty exactly once. Completion spends one turn. Invalid input
 during preparation and failed actions currently cost one life and one turn each.
 Keep these outcomes distinct so we can explain what went wrong.
 An unavailable action costs nothing today. Pressing `p` with no eligible
 projectile should still give visible feedback. Explain the mistake independently
 of whether it carries a penalty.
-If we introduce mana, the individual choices made during preparation will
-also matter. The outcome alone cannot tell us how much a spell should cost.
+
+If we introduce mana, calculate the cost as the wizard makes choices during
+preparation. Two different selectors can resolve to the same target.
 
 A faster projectile might eventually cross several tiles in one turn.
 Simulation steps could resolve collisions along the way without giving the

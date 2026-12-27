@@ -5,10 +5,13 @@ A wizard prepares and casts spells to affect the world.
 ## Language
 
 **Action**:
-What a wizard chooses to do, such as pushing a projectile. A complete action includes all required **Action parameters**.
+What a wizard chooses to do, such as pushing a projectile. A complete action has a resolved value for every required **Action parameter**.
 
 **Action preparation**:
 The choices a wizard makes for one unfinished **Action**. A wizard can prepare one action at a time.
+
+**Blunder**:
+An instance of **Invalid input**, an **Unavailable action** or a **Failed action**. Cancelling preparation and pressing an unrecognized key while idle are not blunders.
 
 **Invalid input**:
 A command that does not fit the current **Action preparation**, such as a distance where a direction is required.
