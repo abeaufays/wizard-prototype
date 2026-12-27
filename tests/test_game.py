@@ -1,5 +1,6 @@
 import unittest
 
+from wizard_prototype.game.outcome import Kind, Outcome
 from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.game.state import GameState
 
@@ -12,6 +13,53 @@ class GameTests(unittest.TestCase):
         for key in keys:
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
+
+    def test_blunder_reasons(self):
+        self.play("p")
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+        self.assertIs(self.game.latest_outcome, Outcome.NO_PROJECTILES)
+        self.assertIs(self.game.latest_outcome.kind, Kind.UNAVAILABLE_ACTION)
+        self.assertTrue(self.game.latest_outcome.reason)
+        self.play("blfp9n")
+        self.assertIs(self.game.latest_outcome, Outcome.RANK_OUT_OF_RANGE)
+        self.assertIs(self.game.latest_outcome.kind, Kind.FAILED_ACTION)
+        self.assertTrue(self.game.latest_outcome.reason)
+        self.play("b5")
+        self.assertIs(self.game.latest_outcome, Outcome.EXPECTED_DIRECTION)
+        self.assertIs(self.game.latest_outcome.kind, Kind.INVALID_INPUT)
+        self.assertTrue(self.game.latest_outcome.reason)
+        self.play("p9x")
+        self.assertIs(self.game.latest_outcome, Outcome.INVALID_SELECTOR)
+        self.play("n5?")
+        self.assertIs(self.game.latest_outcome, Outcome.EXPECTED_DIRECTION)
+
+    def test_latest_outcome(self):
+        self.assertIsNone(self.game.latest_outcome)
+        self.play("j")
+        self.assertIs(self.game.latest_outcome, Outcome.SUCCESS)
+        self.play("b")
+        self.assertIs(self.game.latest_outcome, Outcome.PREPARING)
+        self.play(" ")
+        self.assertIs(self.game.latest_outcome, Outcome.CANCELLED)
+        self.play("?")
+        self.assertIs(self.game.latest_outcome, Outcome.IGNORED)
+
+    def test_action_costs(self):
+        for keys, turns, life in [
+            ("?", 0, 10), ("bl ", 0, 10), ("pn ", 0, 10),
+            ("j", 1, 10), ("blf", 1, 10), ("rkf", 1, 10),
+            ("nf", 1, 10), ("t3j", 1, 10), ("pnl", 1, 10),
+            ("p9n", 1, 9), ("b5", 1, 9),
+        ]:
+            with self.subTest(keys=keys):
+                self.game = GameState()
+                self.play("blf")
+                ball = self.game.active_spells[0]
+                self.play(keys)
+                self.assertEqual(ball.position, (5, 6 + turns))
+                self.assertEqual(self.game.player.life, life)
+                self.assertIsNone(self.game.player.preparation)
 
     def test_push_ranks_only_projectiles_and_waits_for_direction(self):
         self.play("blfnibjarkf")
@@ -41,7 +89,7 @@ class GameTests(unittest.TestCase):
         self.assertEqual(self.game.player.life, 9)
 
     def test_no_push_after_final_step(self):
-        self.play("blf" + "k" * 9 + "p")
+        self.assertEqual(self.play("blf" + "k" * 9 + "p"), [[(5, 15)]])
         self.assertIsNone(self.game.player.preparation)
         self.assertEqual(self.play("j"), [])
 

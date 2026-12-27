@@ -1,4 +1,5 @@
 from wizard_prototype import utils
+from wizard_prototype.game.outcome import Outcome
 from wizard_prototype.game.spells.objects import ActiveSpell, Projectile
 
 
@@ -12,11 +13,11 @@ class Push:
         self.target: Projectile | None = None
         self.labels: dict[str, Projectile] = {}
 
-    def select(self, cmd: str, origin: utils.Vec2D) -> bool:
+    def select(self, cmd: str, origin: utils.Vec2D) -> Outcome:
         if self.labels:
             self.target = self.labels.get(cmd)
             self.labels.clear()
-            return self.target is not None
+            return Outcome.PREPARING if self.target else Outcome.INVALID_LABEL
         if cmd == "s" and self.rank is None:
             # One label per tile, with the newest projectile on top.
             visible = {}
@@ -24,18 +25,20 @@ class Push:
                 visible.setdefault(projectile.position, projectile)
             # At most one projectile per turn, each lasting ten turns.
             self.labels = dict(zip("asdfghjklz", visible.values()))
-            return True
+            return Outcome.PREPARING
         if cmd.isascii() and cmd.isdigit():
             rank = (self.rank or 0) * 10 + int(cmd)
             if rank == 0:
-                return False
+                return Outcome.INVALID_RANK
             self.rank = rank
-            return True
+            return Outcome.PREPARING
 
         candidates = self.candidates
         rank = self.rank or 1
+        if cmd not in ("n", "o", "c"):
+            return Outcome.INVALID_SELECTOR
         if rank > len(candidates):
-            return False
+            return Outcome.RANK_OUT_OF_RANGE
         match cmd:
             case "n":
                 self.target = candidates[rank - 1]
@@ -47,6 +50,4 @@ class Push:
                     return abs(row) + abs(column)
 
                 self.target = sorted(candidates, key=distance)[rank - 1]
-            case _:
-                return False
-        return True
+        return Outcome.PREPARING
