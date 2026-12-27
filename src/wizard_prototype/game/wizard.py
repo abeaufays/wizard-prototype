@@ -34,15 +34,12 @@ class Wizard:
             self.preparation = None
             return False
 
-        if preparation.direction is None:
-            if direction.is_direction(cmd):
-                preparation.direction = direction.to_direction(cmd)
+        if preparation.motion is not None:
+            if preparation.motion.accept(cmd):
                 return False
-            if preparation.form is Form.NOVA and cmd.isascii() and cmd.isdigit():
-                distance = (preparation.distance or 0) * 10 + int(cmd)
-                if distance:
-                    preparation.distance = distance
-                    return False
+        elif preparation.direction is None and direction.is_direction(cmd):
+            preparation.direction = direction.to_direction(cmd)
+            return False
 
         self.preparation = None
         element = ELEMENTS.get(cmd)

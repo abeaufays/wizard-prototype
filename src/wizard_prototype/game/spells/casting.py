@@ -2,8 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from wizard_prototype import utils
-from wizard_prototype.game.direction import Direction
+from wizard_prototype.game.direction import Direction, Motion
 from wizard_prototype.game.spells import objects
 
 if TYPE_CHECKING:
@@ -20,17 +19,21 @@ class Form(Enum):
 class SpellPreparation:
     form: Form
     direction: Direction | None = None
-    distance: int | None = None
+    motion: Motion | None = None
+
+    def __post_init__(self) -> None:
+        if self.form is Form.NOVA:
+            self.motion = Motion()
 
     def cast(
         self, caster: "Wizard", element: objects.Element
     ) -> objects.ActiveSpell | None:
         if self.form is Form.NOVA:
             center = caster.position
-            if self.direction is not None:
-                offset = utils.mult(self.direction.value, self.distance or 1)
-                center = utils.add(center, offset)
-            elif self.distance is not None:
+            assert self.motion is not None
+            if self.motion.direction is not None:
+                center = self.motion.destination(center)
+            elif self.motion.distance is not None:
                 return None
             return objects.Nova(caster, element, center)
         if self.direction is None:
