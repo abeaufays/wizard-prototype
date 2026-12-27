@@ -77,14 +77,16 @@ it skips interactive preparation.
 
 ## Preserve the rhythm of play
 
-Movement completes immediately. Other actions can take several keystrokes.
+Movement uses the same execution rules as spells and completes immediately.
+Other actions can take several keystrokes.
 A wizard prepares one action at a time. The display can show partial commands
 and temporary labels while the world stays unchanged, so cancellation needs no undo.
 
 Actions apply their own effects. The game uses the outcome to advance time
 and apply any blunder penalty exactly once. Completion spends one turn. Invalid input
 during preparation and failed actions currently cost one life and one turn each.
-Keep these outcomes distinct so we can explain what went wrong.
+Keep the latest outcome and the specific reason for a blunder available
+for feedback. The display should not need to reconstruct the mistake from keys.
 An unavailable action costs nothing today. Pressing `p` with no eligible
 projectile should still give visible feedback. Explain the mistake independently
 of whether it carries a penalty.

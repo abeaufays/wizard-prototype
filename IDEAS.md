@@ -40,6 +40,12 @@ How should a mistyped command, an unavailable action and an impossible
 selection affect play? Would losing a turn alone make mistakes matter?
 Consider how players can learn the grammar without exhausting their life.
 
+## Action history
+
+Would a short log help players learn from recent blunders?
+Repeating a command raises a different question. Should repeating Push
+select the newest projectile again or keep the original target?
+
 ## Mana and unlocks
 
 Unlocking a selector could give the player new ways to use several familiar spells at once.
