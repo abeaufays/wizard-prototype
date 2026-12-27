@@ -28,3 +28,17 @@ Keep balance, mana and progression out of scope until explicitly requested.
 - Keep README.md in sync with playable controls.
 - Cover gameplay changes with automated tests. Check turn costs and cancellation when changing input handling.
 - Run the suite with `uv run python -m unittest discover -s tests`.
+
+## Agent skills
+
+### Issue tracker
+
+Use GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five default triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context repository. See `docs/agents/domain.md`.
