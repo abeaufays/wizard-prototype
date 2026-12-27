@@ -33,10 +33,16 @@ class GameTests(unittest.TestCase):
     def test_missing_projectile_rank_fails_once(self):
         self.assertEqual(self.play("blfp9n"), [[(5, 7)]])
         self.assertEqual(
-            self.game.latest_outcome, Outcome("failed action", "No projectile at rank 9")
+            self.game.latest_outcome, Outcome("failed action", "Projectile rank out of range")
         )
         self.assertEqual(self.game.player.life, 9)
         self.assertIsNone(self.game.player.preparation)
+
+    def test_oversized_rank_still_reports_a_failed_action(self):
+        self.play("blfp" + "9" * 4301 + "n")
+        self.assertEqual(
+            self.game.latest_outcome, Outcome("failed action", "Projectile rank out of range")
+        )
 
     def test_only_completed_actions_advance_the_projectile(self):
         self.assertEqual(self.play("blf"), [[(5, 6)]])

@@ -40,7 +40,7 @@ class Push:
         if cmd not in ("n", "o", "c"):
             return Outcome("invalid input", "Invalid projectile selector")
         if rank > len(candidates):
-            return Outcome("failed action", f"No projectile at rank {rank}")
+            return Outcome("failed action", "Projectile rank out of range")
         match cmd:
             case "n":
                 self.target = candidates[rank - 1]
