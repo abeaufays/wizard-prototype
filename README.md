@@ -4,7 +4,7 @@
 Motions and Operators in Vim reminded me a bit of Magicka, and I thought it would make a nice wizard / spell casting game, so I decided to make one.
 
 ## Requirements
-- A terminal with NerdFonts
+- A UTF-8 terminal with emoji support
 - Python
 
 ## How to run

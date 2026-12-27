@@ -5,7 +5,7 @@ from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.utils import Vec2D
 
 
-GLYPHS = {Element.FIRE: "󰈸", Element.ICE: "󰜗", Element.AIR: ""}
+GLYPHS = {Element.FIRE: "🔥", Element.ICE: "🧊", Element.AIR: "💨"}
 
 
 class Renderer:
@@ -15,7 +15,7 @@ class Renderer:
     def update(self, game_state: state.GameState):
         self.stdscr.clear()
 
-        self._draw_character(game_state.player.position, "")
+        self._draw_character(game_state.player.position, "🧙")
 
         for spell in game_state.active_spells:
             for position in spell.affected_tiles():
@@ -24,6 +24,8 @@ class Renderer:
     def _draw_character(self, position: Vec2D, char: str) -> None:
         row, column = position
         height, width = self.stdscr.getmaxyx()
-        # Leave a blank column so Rex can render Nerd Font icons at full width.
+        # Curses raises when writing the bottom-right cell.
+        if row == height - 1:
+            width -= 1
         if 0 <= row < height and 0 <= column < width // 2:
             self.stdscr.addstr(row, column * 2, char)
