@@ -1,8 +1,8 @@
 import unittest
 
+from wizard_prototype.game.outcome import Kind
 from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.game.state import GameState
-from wizard_prototype.game.outcome import Outcome
 
 
 class GameTests(unittest.TestCase):
@@ -16,11 +16,34 @@ class GameTests(unittest.TestCase):
 
     def test_latest_outcome(self):
         for key, expected in zip("x b l", [
-            Outcome.IGNORED, Outcome.IGNORED, Outcome.PREPARING,
-            Outcome.CANCELLED, Outcome.SUCCESS,
+            Kind.IGNORED, Kind.IGNORED, Kind.PREPARING,
+            Kind.CANCELLED, Kind.SUCCESS,
         ]):
             self.play(key)
-            self.assertIs(self.game.latest_outcome, expected)
+            self.assertIs(self.game.latest_outcome.kind, expected)
+
+    def test_blunder_reasons(self):
+        self.play("p")
+        self.assertEqual(self.game.latest_outcome.kind, Kind.UNAVAILABLE_ACTION)
+        self.assertEqual(self.game.latest_outcome.reason, "No eligible projectile")
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+
+        self.play("blfp9n")
+        self.assertEqual(self.game.latest_outcome.kind, Kind.FAILED_ACTION)
+        self.assertEqual(self.game.latest_outcome.reason, "Rank exceeds eligible projectile count")
+
+        self.play("b5")
+        self.assertEqual(self.game.latest_outcome.kind, Kind.INVALID_INPUT)
+        self.assertEqual(self.game.latest_outcome.reason, "Expected a direction")
+
+        self.play("p9x")
+        self.assertEqual(self.game.latest_outcome.kind, Kind.INVALID_INPUT)
+
+    def test_unavailable_push_does_not_advance_time(self):
+        self.play("blf" + "h" * 9)
+        self.assertEqual(self.play("p"), [[(5, 15)]])
+        self.assertEqual(self.game.latest_outcome.kind, Kind.UNAVAILABLE_ACTION)
 
     def test_action_costs(self):
         for keys, turns, penalty in [
