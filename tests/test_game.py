@@ -1,6 +1,6 @@
 import unittest
 
-from wizard_prototype.game.outcome import Outcome
+from wizard_prototype.game.outcome import Kind, Outcome
 from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.game.state import GameState
 
@@ -16,11 +16,34 @@ class GameTests(unittest.TestCase):
 
     def test_latest_outcome_tracks_each_key(self):
         for key, outcome in zip("b ?hb5", [
-            Outcome.PREPARING, Outcome.CANCELLED, Outcome.IGNORED,
-            Outcome.SUCCESS, Outcome.PREPARING, Outcome.INVALID_INPUT,
+            Kind.PREPARING, Kind.CANCELLED, Kind.IGNORED,
+            Kind.SUCCESS, Kind.PREPARING, Kind.INVALID_INPUT,
         ], strict=True):
             self.play(key)
-            self.assertEqual(self.game.latest_outcome, outcome)
+            self.assertEqual(self.game.latest_outcome.kind, outcome)
+
+    def test_blunder_reasons(self):
+        self.play("p")
+        self.assertEqual(self.game.latest_outcome, Outcome(
+            Kind.UNAVAILABLE_ACTION, "No eligible projectile"
+        ))
+        self.assertIsNone(self.game.player.preparation)
+        self.assertEqual(self.game.player.life, 10)
+
+        self.play("blfp9n")
+        self.assertEqual(self.game.latest_outcome, Outcome(
+            Kind.FAILED_ACTION, "Rank exceeds the number of eligible projectiles"
+        ))
+        self.play("b5")
+        self.assertEqual(self.game.latest_outcome, Outcome(
+            Kind.INVALID_INPUT, "Expected a direction"
+        ))
+        self.play("?")
+        self.assertIsNone(self.game.latest_outcome.reason)
+
+    def test_push_with_a_very_large_rank_still_fails_normally(self):
+        self.play("blfp" + "9" * 4301 + "n")
+        self.assertEqual(self.game.latest_outcome.kind, Kind.FAILED_ACTION)
 
     def test_action_costs_and_cleanup(self):
         for keys, turns, penalty in [

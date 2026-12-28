@@ -5,7 +5,7 @@ from wizard_prototype.game import direction
 from wizard_prototype.game.push import Push
 from wizard_prototype.game.spells.casting import Form, SpellPreparation
 from wizard_prototype.game.spells.objects import Element
-from wizard_prototype.game.outcome import Outcome
+from wizard_prototype.game.outcome import Kind, Outcome
 
 if TYPE_CHECKING:
     from wizard_prototype.game.state import GameState
@@ -26,50 +26,57 @@ class Wizard:
         if preparation is None:
             if direction.is_direction(cmd):
                 self.position = utils.add(self.position, direction.to_direction(cmd).value)
-                return Outcome.SUCCESS
+                return Outcome(Kind.SUCCESS)
             if cmd == "p":
                 push = Push(game.active_spells)
-                if push.candidates:
-                    self.preparation = push
+                if not push.candidates:
+                    return Outcome(Kind.UNAVAILABLE_ACTION, "No eligible projectile")
+                self.preparation = push
             elif cmd == "t":
                 self.preparation = direction.Motion()
             elif form := FORMS.get(cmd):
                 self.preparation = SpellPreparation(form)
-            return Outcome.PREPARING if self.preparation else Outcome.IGNORED
+            else:
+                return Outcome(Kind.IGNORED)
+            return Outcome(Kind.PREPARING)
 
         if cmd == " ":
-            return Outcome.CANCELLED
+            return Outcome(Kind.CANCELLED)
 
         if isinstance(preparation, Push):
             if preparation.target is None:
-                if preparation.select(cmd, self.position):
-                    return Outcome.PREPARING
-                return Outcome.INVALID_INPUT
-            elif direction.is_direction(cmd):
-                preparation.target.direction = direction.to_direction(cmd).value
-            else:
-                return Outcome.INVALID_INPUT
-            return Outcome.SUCCESS
+                return preparation.select(cmd, self.position)
+            if not direction.is_direction(cmd):
+                return Outcome(Kind.INVALID_INPUT, "Expected a direction")
+            preparation.target.direction = direction.to_direction(cmd).value
+            return Outcome(Kind.SUCCESS)
 
         if isinstance(preparation, direction.Motion):
             if not preparation.accept(cmd):
-                return Outcome.INVALID_INPUT
+                return Outcome(Kind.INVALID_INPUT, "Expected a distance or direction")
             elif preparation.direction is None:
-                return Outcome.PREPARING
+                return Outcome(Kind.PREPARING)
             else:
                 self.position = preparation.destination(self.position)
-            return Outcome.SUCCESS
+            return Outcome(Kind.SUCCESS)
 
         if preparation.motion is not None:
             if preparation.motion.accept(cmd):
-                return Outcome.PREPARING
+                return Outcome(Kind.PREPARING)
         elif preparation.direction is None and direction.is_direction(cmd):
             preparation.direction = direction.to_direction(cmd)
-            return Outcome.PREPARING
+            return Outcome(Kind.PREPARING)
 
         element = ELEMENTS.get(cmd)
         spell = preparation.cast(self, element) if element else None
         if spell is None:
-            return Outcome.INVALID_INPUT
+            motion = preparation.motion
+            if motion and motion.direction is None and motion.distance is None:
+                reason = "Expected a motion or element"
+            elif preparation.direction or (motion and motion.direction):
+                reason = "Expected an element"
+            else:
+                reason = "Expected a direction"
+            return Outcome(Kind.INVALID_INPUT, reason)
         game.active_spells.append(spell)
-        return Outcome.SUCCESS
+        return Outcome(Kind.SUCCESS)

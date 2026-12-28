@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 from wizard_prototype.game import wizard
-from wizard_prototype.game.outcome import Outcome
+from wizard_prototype.game.outcome import Kind, Outcome
 
 if TYPE_CHECKING:
     from wizard_prototype.game.spells import objects
@@ -16,11 +16,12 @@ class GameState:
     def update(self, cmd: str) -> None:
         outcome = self.player.handle_input(cmd, self)
         self.latest_outcome = outcome
-        if outcome is not Outcome.PREPARING:
+        if outcome.kind is not Kind.PREPARING:
             self.player.preparation = None
-        if outcome is Outcome.INVALID_INPUT:
+        penalty = outcome.kind in (Kind.INVALID_INPUT, Kind.FAILED_ACTION)
+        if penalty:
             self.player.life -= 1
-        if outcome in (Outcome.SUCCESS, Outcome.INVALID_INPUT):
+        if penalty or outcome.kind is Kind.SUCCESS:
             self.new_turn()
 
     def new_turn(self) -> None:
