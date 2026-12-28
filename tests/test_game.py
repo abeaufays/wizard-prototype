@@ -1,5 +1,6 @@
 import unittest
 
+from wizard_prototype.game.outcome import Outcome
 from wizard_prototype.game.spells.objects import Element
 from wizard_prototype.game.state import GameState
 
@@ -12,6 +13,14 @@ class GameTests(unittest.TestCase):
         for key in keys:
             self.game.update(key)
         return [spell.affected_tiles() for spell in self.game.active_spells]
+
+    def test_latest_outcome_tracks_each_key(self):
+        for key, outcome in zip("b ?hb5", [
+            Outcome.PREPARING, Outcome.CANCELLED, Outcome.IGNORED,
+            Outcome.SUCCESS, Outcome.PREPARING, Outcome.INVALID_INPUT,
+        ], strict=True):
+            self.play(key)
+            self.assertEqual(self.game.latest_outcome, outcome)
 
     def test_action_costs_and_cleanup(self):
         for keys, turns, penalty in [

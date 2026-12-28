@@ -5,6 +5,7 @@ from wizard_prototype.game import direction
 from wizard_prototype.game.push import Push
 from wizard_prototype.game.spells.casting import Form, SpellPreparation
 from wizard_prototype.game.spells.objects import Element
+from wizard_prototype.game.outcome import Outcome
 
 if TYPE_CHECKING:
     from wizard_prototype.game.state import GameState
@@ -20,13 +21,12 @@ class Wizard:
         self.life = 10
         self.preparation: SpellPreparation | direction.Motion | Push | None = None
 
-    def handle_input(self, cmd: str, game: "GameState") -> bool:
-        """Return whether the command spends a turn."""
+    def handle_input(self, cmd: str, game: "GameState") -> Outcome:
         preparation = self.preparation
         if preparation is None:
             if direction.is_direction(cmd):
                 self.position = utils.add(self.position, direction.to_direction(cmd).value)
-                return True
+                return Outcome.SUCCESS
             if cmd == "p":
                 push = Push(game.active_spells)
                 if push.candidates:
@@ -35,46 +35,41 @@ class Wizard:
                 self.preparation = direction.Motion()
             elif form := FORMS.get(cmd):
                 self.preparation = SpellPreparation(form)
-            return False
+            return Outcome.PREPARING if self.preparation else Outcome.IGNORED
 
         if cmd == " ":
-            self.preparation = None
-            return False
+            return Outcome.CANCELLED
 
         if isinstance(preparation, Push):
             if preparation.target is None:
                 if preparation.select(cmd, self.position):
-                    return False
-                self.life -= 1
+                    return Outcome.PREPARING
+                return Outcome.INVALID_INPUT
             elif direction.is_direction(cmd):
                 preparation.target.direction = direction.to_direction(cmd).value
             else:
-                self.life -= 1
-            self.preparation = None
-            return True
+                return Outcome.INVALID_INPUT
+            return Outcome.SUCCESS
 
         if isinstance(preparation, direction.Motion):
             if not preparation.accept(cmd):
-                self.life -= 1
+                return Outcome.INVALID_INPUT
             elif preparation.direction is None:
-                return False
+                return Outcome.PREPARING
             else:
                 self.position = preparation.destination(self.position)
-            self.preparation = None
-            return True
+            return Outcome.SUCCESS
 
         if preparation.motion is not None:
             if preparation.motion.accept(cmd):
-                return False
+                return Outcome.PREPARING
         elif preparation.direction is None and direction.is_direction(cmd):
             preparation.direction = direction.to_direction(cmd)
-            return False
+            return Outcome.PREPARING
 
-        self.preparation = None
         element = ELEMENTS.get(cmd)
         spell = preparation.cast(self, element) if element else None
         if spell is None:
-            self.life -= 1
-        else:
-            game.active_spells.append(spell)
-        return True
+            return Outcome.INVALID_INPUT
+        game.active_spells.append(spell)
+        return Outcome.SUCCESS
